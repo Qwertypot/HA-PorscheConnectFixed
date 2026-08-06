@@ -1,9 +1,9 @@
 """Constants for the Porsche Connect integration."""
 
-DOMAIN = "porscheconnect"
+DOMAIN = "porsche_connect_hass"
 DEFAULT_SCAN_INTERVAL = 1920
 
-NAME = "porscheconnect"
+NAME = "porsche_connect_hass"
 DOMAIN_DATA = f"{DOMAIN}_data"
 VERSION = "0.1.10"
 ISSUE_URL = "https://github.com/Qwertypot/HA-PorscheConnectFixed/issues"
