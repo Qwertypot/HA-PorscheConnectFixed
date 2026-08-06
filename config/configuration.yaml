@@ -10,3 +10,9 @@ logger:
   default: info
   logs:
     custom_components.porsche_connect_hass: debug
+
+debugpy:
+  host: localhost # Optional
+  port: 5678 # Optional
+  start: true
+  wait: true  # Force wait for remote debugging
