@@ -8,5 +8,6 @@
   "documentation": "https://github.com/Qwertypot/HA-PorscheConnectFixed",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/Qwertypot/HA-PorscheConnectFixed/issues",
+  "requirements": ["pyporscheconnectapi==0.2.7"],
   "version": "0.1.0"
 }
