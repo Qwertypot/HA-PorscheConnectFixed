@@ -64,8 +64,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
 
     async_client = get_async_client(hass)
     connection = Connection(
-        entry.data.get("email"),
-        entry.data.get("password"),
         async_client=async_client,
         token=entry.data.get(CONF_ACCESS_TOKEN, None),
     )
