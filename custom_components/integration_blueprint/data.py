@@ -1,4 +1,4 @@
-"""Custom types for integration_blueprint."""
+"""Custom types for porsche_connect_hass."""
 
 from __future__ import annotations
 
