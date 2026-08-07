@@ -133,7 +133,6 @@ class PorscheConnectConfigFlow(ConfigFlow, domain=DOMAIN):
                 self.state = info.get("state")
                 return self._async_form_captcha()
             entry_data = {
-                CONF_EMAIL: self.email,
                 CONF_ACCESS_TOKEN: info.get(CONF_ACCESS_TOKEN),
             }
 
@@ -223,7 +222,6 @@ class PorscheConnectConfigFlow(ConfigFlow, domain=DOMAIN):
                     return self._async_form_captcha()
 
                 entry_data = {
-                    CONF_EMAIL: self.email,
                     CONF_ACCESS_TOKEN: info.get(CONF_ACCESS_TOKEN),
                 }
 
