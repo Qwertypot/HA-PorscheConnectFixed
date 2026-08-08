@@ -10,6 +10,7 @@ import async_timeout
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_ACCESS_TOKEN, CONF_SCAN_INTERVAL
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.httpx_client import get_async_client
 from homeassistant.helpers.typing import ConfigType
@@ -20,7 +21,10 @@ from homeassistant.helpers.update_coordinator import (
 )
 from pyporscheconnectapi.account import PorscheConnectAccount
 from pyporscheconnectapi.connection import Connection
-from pyporscheconnectapi.exceptions import PorscheExceptionError
+from pyporscheconnectapi.exceptions import (
+    PorscheCaptchaRequiredError,
+    PorscheExceptionError,
+)
 from pyporscheconnectapi.vehicle import PorscheVehicle
 
 from .const import DEFAULT_SCAN_INTERVAL, DOMAIN, PLATFORMS
@@ -68,6 +72,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
         token=entry.data.get(CONF_ACCESS_TOKEN, None),
     )
 
+    try:
+        await connection.get_token()
+    except PorscheCaptchaRequiredError:
+        # Stored refresh token is no longer usable.
+        _LOGGER.warning(
+            "Connection raised Captcha error, suspected OAuth token invalid."
+        )
+        _LOGGER.warning("Promting re-authentication")
+        entry.async_start_reauth(hass)
+        return False
+
+    except PorscheExceptionError as exc:
+        msg = "Error syncing OAuth token from API: %s"
+        raise ConfigEntryNotReady(msg, exc) from exc
+
     controller = PorscheConnectAccount(
         connection=connection,
     )
@@ -77,7 +96,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
         config_entry=entry,
         controller=controller,
     )
+
     await coordinator.async_config_entry_first_refresh()
+
     hass.data[DOMAIN][entry.entry_id] = coordinator
 
     await hass.config_entries.async_forward_entry_setups(
