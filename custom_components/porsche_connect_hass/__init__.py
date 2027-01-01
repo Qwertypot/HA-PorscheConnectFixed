@@ -27,7 +27,7 @@ from pyporscheconnectapi.exceptions import (
 )
 from pyporscheconnectapi.vehicle import PorscheVehicle
 
-from .const import DEFAULT_SCAN_INTERVAL, DOMAIN, PLATFORMS
+from .const import DEFAULT_SCAN_INTERVAL, DOMAIN, PLATFORMS, TRANSIENT_AUTH_FIELDS
 
 _LOGGER = logging.getLogger(__name__)
 SCAN_INTERVAL = timedelta(seconds=DEFAULT_SCAN_INTERVAL)
@@ -58,6 +58,21 @@ def _async_save_token(hass, config_entry, access_token):
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Set up this integration using YAML is not supported."""
+    return True
+
+
+async def async_migrate_entry(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+) -> bool:
+    """Remove obsolete authentication challenge data from config entries."""
+    if config_entry.version == 1:
+        data = {
+            key: value
+            for key, value in config_entry.data.items()
+            if key not in TRANSIENT_AUTH_FIELDS
+        }
+        hass.config_entries.async_update_entry(config_entry, data=data, version=2)
     return True
 
 
