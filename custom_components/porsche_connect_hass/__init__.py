@@ -7,6 +7,7 @@ from datetime import timedelta
 from functools import reduce
 
 import async_timeout
+import httpx
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_ACCESS_TOKEN, CONF_SCAN_INTERVAL
 from homeassistant.core import HomeAssistant, callback
@@ -86,6 +87,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
         async_client=async_client,
         token=entry.data.get(CONF_ACCESS_TOKEN, None),
     )
+    # Avoid the Porsche API's invalid Zstandard responses.
+    connection.headers["Accept-Encoding"] = "gzip, deflate"
 
     try:
         await connection.get_token()
@@ -171,7 +174,7 @@ class PorscheConnectDataUpdateCoordinator(DataUpdateCoordinator):
                     for vehicle in self.vehicles:
                         await vehicle.get_stored_overview()
 
-        except PorscheExceptionError as exc:
+        except (PorscheExceptionError, httpx.HTTPError) as exc:
             msg = "Error communicating with API: %s"
             raise UpdateFailed(msg, exc) from exc
         else:

@@ -2,26 +2,28 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from homeassistant.components.climate import (
-    ClimateEntity,
+from homeassistant.components.climate import ClimateEntity
+from homeassistant.components.climate.const import (
     ClimateEntityFeature,
     HVACMode,
 )
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from pyporscheconnectapi.exceptions import PorscheExceptionError
-from pyporscheconnectapi.vehicle import PorscheVehicle
 
 from . import (
     PorscheBaseEntity,
     PorscheConnectDataUpdateCoordinator,
 )
 from .const import DOMAIN
+
+if TYPE_CHECKING:
+    from homeassistant.config_entries import ConfigEntry
+    from homeassistant.helpers.entity_platform import AddEntitiesCallback
+    from pyporscheconnectapi.vehicle import PorscheVehicle
 
 # The Porsche API takes the target temperature in Kelvin.
 KELVIN_OFFSET = 273.15
@@ -97,7 +99,7 @@ class PorscheClimate(PorscheBaseEntity, ClimateEntity):
         """Start or stop remote climatisation."""
         await self._async_climatise(turn_on=hvac_mode != HVACMode.OFF)
 
-    async def async_set_temperature(self, **kwargs: Any) -> None:  # noqa: ANN401 (Home Assistant signature)
+    async def async_set_temperature(self, **kwargs: Any) -> None:
         """Set the target temperature, and apply it if climatisation is running."""
         if (temperature := kwargs.get(ATTR_TEMPERATURE)) is None:
             return
@@ -115,8 +117,11 @@ class PorscheClimate(PorscheBaseEntity, ClimateEntity):
                 # heating that is currently running.
                 running = self.vehicle.remote_climatise_on
                 seats = (self.vehicle.seat_heating or {}) if running else {}
+                target_temperature = self._attr_target_temperature
+                if target_temperature is None:
+                    target_temperature = DEFAULT_TEMPERATURE
                 await self.vehicle.remote_services.climatise_on(
-                    target_temperature=self._attr_target_temperature + KELVIN_OFFSET,
+                    target_temperature=target_temperature + KELVIN_OFFSET,
                     front_left=seats.get("frontLeft", False),
                     front_right=seats.get("frontRight", False),
                     rear_left=seats.get("rearLeft", False),
